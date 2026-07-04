@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samsung Calculator Clone</title>
+    <style>
+        /* CSS oo dhammaystiran - Samsung Design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4; /* Midabka dambe ee fudud */
+        }
+
+        .calculator {
+            background-color: #000000; /* Shaashad madow oo Samsung ah */
+            padding: 24px;
+            border-radius: 32px;
+            box-shadow: 0px 20px 40px rgba(0, 0, 0, 0.3);
+            width: 360px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Shaashadda Natiijada */
+        .display-container {
+            width: 100%;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        #history {
+            color: #7d7d7d;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        #display {
+            width: 100%;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            text-align: right;
+            color: #ffffff;
+            font-size: 3rem;
+            font-weight: 300;
+        }
+
+        /* Xariiqda qaybisa shaashadda iyo badhamada */
+        .divider {
+            height: 1px;
+            background-color: #2c2c2c;
+            margin: 15px 0;
+        }
+
+        /* Badhamada */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        button {
+            height: 68px;
+            width: 68px;
+            border-radius: 50%;
+            border: none;
+            outline: none;
+            font-size: 1.6rem;
+            font-weight: 400;
+            cursor: pointer;
+            background-color: #171717; /* Midabka badhamada caadiga ah */
+            color: #ffffff;
+            transition: background 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:active {
+            background-color: #2d2d2d;
+        }
+
+        /* Midabada gaarka ah ee Samsung */
+        button.operator {
+            color: #3bf1a1; /* Midabka cagaarka ifaya ee Samsung operators */
+            font-size: 1.8rem;
+        }
+
+        button.clear, button.delete {
+            color: #ff6b6b; /* Midabka tirtiridda */
+        }
+
+        button.equal {
+            background-color: #03c75a; /* Badhanka '=' ee cagaarka Samsung */
+            color: #ffffff;
+        }
+
+        button.equal:active {
+            background-color: #029b45;
+        }
+
+        /* UI-ga taleefanka si uu ugu habboonaado */
+        @media (max-width: 400px) {
+            .calculator {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                justify-content: flex-end;
+                padding-bottom: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Shaashadda Samsung -->
+        <div class="display-container">
+            <div id="history"></div>
+            <input type="text" id="display" readonly value="0">
+        </div>
+
+        <div class="divider"></div>
+        
+        <!-- Badhamada -->
+        <div class="buttons">
+            <button onclick="clearDisplay()" class="clear">C</button>
+            <button onclick="deleteLast()" class="delete">⌫</button>
+            <button onclick="appendValue('%')" class="operator">%</button>
+            <button onclick="appendValue('/')" class="operator">÷</button>
+
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button onclick="appendValue('*')" class="operator">×</button>
+
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button onclick="appendValue('-')" class="operator">−</button>
+
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button onclick="appendValue('+')" class="operator">+</button>
+
+            <button onclick="appendValue('+/-')">±</button>
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button onclick="calculateResult()" class="equal">=</button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript oo dhammaystiran
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+        let isCalculated = false;
+
+        function appendValue(value) {
+            // Haddii hadda la xisaabiyay oo lambar cusub la riixo, tirtir kii hore
+            if (isCalculated && !isNaN(value)) {
+                display.value = '';
+                isCalculated = false;
+            } else {
+                isCalculated = false;
+            }
+
+            if (display.value === '0' && value !== '.' && value !== '+/-') {
+                display.value = value;
+                return;
+            }
+
+            // Maareynta badhanka lagu beddelo Plus iyo Minus (+/-)
+            if (value === '+/-') {
+                if (display.value !== '0' && display.value !== '') {
+                    if (display.value.startsWith('-')) {
+                        display.value = display.value.slice(1);
+                    } else {
+                        display.value = '-' + display.value;
+                    }
+                }
+                return;
+            }
+
+            display.value += value;
+        }
+
+        function clearDisplay() {
+            display.value = '0';
+            history.innerText = '';
+        }
+
+        function deleteLast() {
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+            } else {
+                display.value = '0';
+            }
+        }
+
+        function calculateResult() {
+            try {
+                let expression = display.value;
+                history.innerText = expression; // Tus xisaabta kor ku qorneyd
+
+                // Beddel calaamadaha mashiinka u habboon
+                expression = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+
+                if (expression !== '') {
+                    let result = eval(expression);
+                    
+                    // Haddii nambarku aad u dheer yahay dhowr jajab ka dhig
+                    if (result % 1 !== 0) {
+                        result = parseFloat(result.toFixed(6));
+                    }
+                    
+                    display.value = result;
+                    isCalculated = true;
+                }
+            } catch (error) {
+                display.value = 'Error';
+                isCalculated = true;
+            }
+        }
+    </script>
+</body>
+</html>
